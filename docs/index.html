@@ -10,25 +10,30 @@
 <title>Nikita Singh · dspy-rag evaluation</title>
 <script>
 // Same light or dark choice as the rest of the portfolio (it lives on the same address).
-(function () {
+// Until one is made the device decides, and the page changes with it while it is open.
+window.pickShade = function () {
+  var t = {};
+  try { t = JSON.parse(localStorage.getItem('nikita-theme') || '{}'); } catch (e) { /* storage is off: follow the device */ }
   try {
-    var t = JSON.parse(localStorage.getItem('nikita-theme') || '{}'), m = t.mode || 'auto';
+    var m = t.mode || 'auto';
     var dark = m === 'dark' || (m === 'custom' && t.base === 'dark') || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-    if (dark && !/[?&]static\b/.test(location.search)) document.documentElement.setAttribute('data-theme', 'dark');
+    if (dark && !/[?&]static\b/.test(location.search)) document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
   } catch (e) {}
-})();
+};
+pickShade();
 </script>
 <style>
 @page { size: 8.5in 11in; margin: 0; }
 :root {
-  color-scheme: light;
+  color-scheme: only light;
   --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --axis:#c3c2b7; --wash:#f3f2ee;
   --paper:#ffffff; --plane:#e9e8e3; --hair:rgba(11,11,11,.20);
   --bfs:#2a78d6; --mip:#eb6834; --base:#898781; --bad:#d03b3b;
 }
 @media screen {
+  :root { --muted:#706e68; }          /* small print, dark enough for a screen; the printed page keeps its own */
   :root[data-theme="dark"] {
-    color-scheme: dark;
+    color-scheme: only dark;
     --ink:#f3ede4; --ink2:#cbc1b4; --muted:#a59b8f; --grid:#4a4350; --axis:#6a6270; --wash:#332e3b;
     --paper:#27232e; --plane:#1b1822; --hair:rgba(243,237,228,.28);
     --bfs:#7fb2f0; --mip:#f49a72; --base:#a59b8f; --bad:#f08a80;
@@ -324,9 +329,12 @@ footer { margin-top: auto; display: flex; justify-content: space-between; gap: 1
   var root = document.documentElement, shade = document.getElementById('shade');
   function label() { shade.textContent = root.getAttribute('data-theme') === 'dark' ? '☀ Light' : '☾ Dark'; }
   label();
+  var device = matchMedia('(prefers-color-scheme: dark)');
+  device.addEventListener('change', function () { pickShade(); label(); });
+  window.addEventListener('storage', function () { pickShade(); label(); });
   shade.addEventListener('click', function () {
     var dark = root.getAttribute('data-theme') !== 'dark', turn = function () { if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme'); label(); };
-    try { var t = JSON.parse(localStorage.getItem('nikita-theme') || '{}'); t.mode = dark ? 'dark' : 'light'; localStorage.setItem('nikita-theme', JSON.stringify(t)); } catch (e) {}
+    try { var t = JSON.parse(localStorage.getItem('nikita-theme') || '{}'); t.mode = dark === device.matches ? 'auto' : dark ? 'dark' : 'light'; localStorage.setItem('nikita-theme', JSON.stringify(t)); } catch (e) {}
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(turn); else turn();
   });
 })();
