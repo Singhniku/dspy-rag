@@ -1,26 +1,24 @@
-# Self-Improving, Evaluated RAG (DSPy · ChromaDB · Ollama · RAGAS)
+# dspy-rag
 
-A local-first retrieval-augmented generation (RAG) pipeline over a fictional company's policy
-documents. DSPy optimizes its prompts, and a held-out test set, five seeds per setup, bootstrap
-confidence intervals and CheckList-style behavioral tests check whether that made the answers
-more correct. It runs entirely on a laptop: no cloud API, no keys.
+I wanted to learn how language models answer questions, and how you can tell whether the answers
+are right. So I built a small question-answering system over a made-up company's policies, let
+DSPy rewrite its prompts, and checked whether the answers got more correct.
 
-Personal project, July–October 2026, built to learn how language models answer questions and how
-those answers should be measured.
+Everything runs on my laptop with Ollama and ChromaDB, so you don't need a cloud API or any keys.
+I worked on it in my own time from July to October 2026.
 
-## Project brief
+## The short version
 
-A two-page visual summary: what the project is and isn't, the architecture, the experiment and
-the results.
+Two pages with the diagram, the experiment and what I found:
+[read it in the browser](https://singhniku.github.io/dspy-rag/), where the charts draw themselves as
+you scroll, or [open the PDF](docs/dspy-rag-brief.pdf).
 
-- **[Animated version](https://singhniku.github.io/dspy-rag/)**: the diagram and charts build as you scroll
-- **[PDF](docs/dspy-rag-brief.pdf)**: the same two pages, for reading offline or printing
+[![The two-page summary](docs/brief-preview-2.png)](https://singhniku.github.io/dspy-rag/)
 
-[![The two-page project brief](docs/brief-preview.png)](https://singhniku.github.io/dspy-rag/)
+## Results
 
-## Results at a glance
-
-42 held-out test questions, 5 seeds per setup. Full tables: [EVALUATION.md](EVALUATION.md).
+42 questions the optimizers never saw, with 5 seeds per setup. The full tables are in
+[EVALUATION.md](EVALUATION.md).
 
 | | Baseline | BootstrapFewShot | MIPROv2 |
 |---|---|---|---|
@@ -29,12 +27,13 @@ the results.
 | Negated yes/no questions failed | 31% | 12% | 18% |
 | Near-miss unanswerable questions failed | 25% | 27% | 33% |
 
-- Similarity rose significantly, mostly because answers got longer. The correctness gains sit
-  inside 95% confidence intervals that include zero.
-- The gain is all on single-hop questions; multi-hop answers got slightly worse (0.72 → 0.67).
-- RAGAS gave a perfect faithfulness score to 4 of the 11 failing behavioral-test answers.
+- Similarity clearly went up, mostly because the answers got longer. Correctness went up a little
+  too, but its 95% intervals include zero, so I can't be sure.
+- Only the single-hop questions improved. Multi-hop answers got slightly worse (0.72 to 0.67).
+- The baseline got 11 of the behavioral tests wrong, and RAGAS gave 4 of those answers a perfect
+  faithfulness score.
 
-## Quickstart
+## Try it
 
 ```bash
 brew install ollama
@@ -58,12 +57,11 @@ On a 16 GB Mac, keep one model loaded at a time:
 
 ## Limitations
 
-- The corpus and test set are small and fictional on purpose, so every correct answer has to
-  come from retrieval. With 35 answerable test questions, a 95% interval on a difference is
-  about ±0.09.
-- The headline correctness grades come from a review done with Claude (Claude Code), not from
-  independent human annotators. Every grade is published next to the 7B judge's in
-  `eval/results/`.
+- The documents and test questions are made up, so a right answer has to come from looking it up.
+  The test is also small: with 35 answerable questions, a 95% interval on a difference is about
+  ±0.09.
+- I used Claude Code to review the answers, so the correctness grades don't come from independent
+  people. Every grade is in `eval/results/`, next to the one from the 7B judge.
 
-Design choices, the CheckList method, the roadmap and the full limitations are in
-[EVALUATION.md](EVALUATION.md).
+[EVALUATION.md](EVALUATION.md) has the design choices, the CheckList method, what I'd do next and the
+rest of the limitations.
