@@ -13,7 +13,7 @@ Two pages with the diagram, the experiment and what I found:
 [read it in the browser](https://singhniku.github.io/dspy-rag/), where the charts draw themselves as
 you scroll, or [open the PDF](docs/dspy-rag-brief.pdf).
 
-[![The two-page summary](docs/brief-preview-2.png)](https://singhniku.github.io/dspy-rag/)
+[![The two-page summary](docs/brief-preview-3.png)](https://singhniku.github.io/dspy-rag/)
 
 ## Results
 
