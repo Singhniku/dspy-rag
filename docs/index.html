@@ -1,382 +1,98 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="author" content="Nikita Singh">
-<meta name="color-scheme" content="light dark">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:ital,wght@0,400..700;1,400..700&display=swap">
-<title>dspy-rag, by Nikita Singh</title>
-<script>
-// Same light or dark choice as the rest of the portfolio (it lives on the same address).
-// Until one is made the device decides, and the page changes with it while it is open.
-window.pickShade = function () {
-  var t = {};
-  try { t = JSON.parse(localStorage.getItem('nikita-theme') || '{}'); } catch (e) { /* storage is off: follow the device */ }
-  try {
-    var m = t.mode || 'auto';
-    var dark = m === 'dark' || (m === 'custom' && t.base === 'dark') || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
-    if (dark && !/[?&]static\b/.test(location.search)) document.documentElement.setAttribute('data-theme', 'dark'); else document.documentElement.removeAttribute('data-theme');
-  } catch (e) {}
-};
-pickShade();
-</script>
-<style>
-@page { size: 8.5in 11in; margin: 0; }
-:root {
-  color-scheme: only light;
-  --font: "Cabin", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;      /* the portfolio's one font, on paper too */
-  --gap: 10px; --half: 5px;      /* one gap between things, half inside a thing; the printed sheet is smaller, so is its gap */
-  --ink:#0b0b0b; --ink2:#52514e; --muted:#898781; --grid:#e1e0d9; --axis:#c3c2b7; --wash:#f3f2ee;
-  --paper:#ffffff; --plane:#e9e8e3; --hair:rgba(11,11,11,.20);
-  --bfs:#2a78d6; --mip:#eb6834; --base:#898781; --bad:#d03b3b;
-}
-@media screen {
-  /* on a screen it wears the portfolio's paper and ink; the printed page stays black on white */
-  :root { --ink:#4a3a2e; --ink2:#66523f; --muted:#735d4b; --grid:#eaddcc; --axis:#cdb8a1; --wash:#fbf5ec; --paper:#fffdf9; --plane:#f5ecdf; --hair:rgba(126,96,68,.35); --base:#8f7a68; }
-  :root[data-theme="dark"] {
-    color-scheme: only dark;
-    --ink:#f7ecdd; --ink2:#d3c8cf; --muted:#b8b0c9; --grid:#47446f; --axis:#67638f; --wash:#3a3862;
-    --paper:#302e55; --plane:#232242; --hair:rgba(247,236,221,.28);
-    --bfs:#7fb2f0; --mip:#f49a72; --base:#a59b8f; --bad:#f08a80;
-  }
-  :root { --gap: 16px; --half: 8px; }
-
-  @view-transition { navigation: auto; }
-  [data-theme="dark"] .chip, [data-theme="dark"] .tile, [data-theme="dark"] .quote .score { fill: #232242; color: #232242; }
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; }
-body {
-  background: var(--plane); color: var(--ink);
-  font: 9.4pt/1.42 var(--font);
-  -webkit-font-smoothing: antialiased; -webkit-print-color-adjust: exact; print-color-adjust: exact;
-}
-a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--grid); }
-.page {
-  width: 8.5in; height: 11in; margin: var(--gap) auto; background: var(--paper);
-  padding: .45in; position: relative; overflow: hidden;
-  display: flex; flex-direction: column; gap: var(--gap);
-  box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 10px 30px rgba(0,0,0,.08);
-}
-h1 { font-size: 18.5pt; line-height: 1.12; margin: var(--half) 0; text-wrap: balance; letter-spacing: -.012em; font-weight: 700; }
-h2 { font-size: 10.6pt; margin: 0 0 var(--half); font-weight: 700; letter-spacing: -.003em; }
-h3 { font-size: 9.6pt; margin: 0 0 var(--half); font-weight: 700; }
-p { margin: 0; }
-.eyebrow { font-size: 8.2pt; color: var(--ink2); font-weight: 600; letter-spacing: .01em; }
-.sub { font-size: 10.6pt; color: var(--ink2); line-height: 1.35; }
-.meta { display: flex; flex-wrap: wrap; gap: var(--half); margin-top: var(--half); }
-.meta span { font-size: 8.4pt; color: var(--ink2); background: var(--wash); border-radius: 6px; padding: 0 var(--half); }
-.meta span b { color: var(--ink); }
-.meta span.live { background: var(--ink); color: var(--paper); font-weight: 600; }
-.meta span.live a { border-bottom: 0; }
-.goal { font-size: 10.4pt; line-height: 1.42; border-left: 3px solid var(--ink); padding: 0 0 0 var(--gap); }
-.goal b { font-weight: 650; }
-.scope { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
-.scope > div { background: var(--wash); border-radius: 10px; padding: var(--gap); }
-.scope ul { margin: 0; padding-left: 14px; display: grid; gap: var(--half); }
-.scope li { font-size: 8.7pt; line-height: 1.32; }
-.cap { color: var(--ink2); font-size: 8.8pt; margin: 0 0 var(--half); }
-svg.fig { display: block; width: 100%; height: auto; overflow: visible; }
-.bt { font-size: 10.4px; font-weight: 650; fill: var(--ink); }
-.bs { font-size: 8.7px; fill: var(--ink2); }
-.chip { font-size: 8.3px; font-weight: 600; fill: #fff; }
-.band { font-size: 8.8px; font-weight: 700; fill: var(--muted); }
-.bandnote { font-size: 8px; font-weight: 500; letter-spacing: 0; fill: var(--muted); }
-.note { font-size: 8.3px; fill: var(--ink2); font-style: italic; }
-.grp { font-size: 9.6px; font-weight: 650; fill: var(--ink); }
-.lab { font-size: 9px; fill: var(--ink2); }
-.lab2 { font-size: 8.4px; fill: var(--muted); }
-.val { font-size: 9px; fill: var(--ink); font-variant-numeric: tabular-nums; font-weight: 600; }
-.tick { font-size: 8.4px; fill: var(--muted); font-variant-numeric: tabular-nums; }
-.tile { font-size: 7.3px; font-weight: 700; fill: #fff; }
-.exp { display: grid; grid-template-columns: 1.12fr .95fr 1.13fr; gap: var(--gap); align-items: start; }
-.exp h3 { font-size: 9.2pt; }
-.exp ul { margin: 0; padding-left: 14px; display: grid; gap: var(--half); font-size: 8.6pt; line-height: 1.3; }
-.exp .small { font-size: 8.3pt; color: var(--ink2); margin-top: var(--half); }
-footer { margin-top: auto; display: flex; justify-content: space-between; gap: var(--gap); font-size: 7.8pt; color: var(--muted); border-top: 1px solid var(--grid); padding-top: var(--half); }
-@media screen { h1 { font-size: 23pt; } h2 { font-size: 14pt; line-height: 1.2; } h3 { font-size: 10.4pt; } }
-/* page 2 */
-.top { display: flex; justify-content: space-between; align-items: end; gap: var(--gap); }
-.top h1 { font-size: 17pt; margin: 0; }
-@media screen { .top h1 { font-size: 21pt; } .find h2 { align-items: center; } }
-.legend { display: flex; gap: var(--gap); font-size: 8.4pt; color: var(--ink2); }
-.legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: var(--half); vertical-align: -1px; }
-.row { display: grid; grid-template-columns: 1.45fr 1fr; gap: var(--gap); }
-.find h2 { display: flex; gap: var(--half); align-items: baseline; }
-.find .cap { margin: var(--half) 0 0; }
-.quote { background: var(--wash); border-radius: 8px; padding: var(--half); font-size: 8.5pt; margin: var(--half) 0; line-height: 1.34; }
-.quote .q { color: var(--ink2); }
-.quote .score { display: inline-block; margin-top: var(--half); font-weight: 700; color: #fff; background: var(--bad); border-radius: 4px; padding: 0 var(--half); font-size: 8pt; }
-.mini { font-size: 8.6pt; font-weight: 650; margin: var(--half) 0; }
-.checks { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); background: var(--wash); border-radius: 10px; padding: var(--gap); }
-.stat .big { font-size: 17pt; font-weight: 700; line-height: 1; letter-spacing: -.01em; }
-.stat p { font-size: 8.4pt; color: var(--ink2); margin: var(--half) 0; line-height: 1.3; min-height: 2.6em; }
-.ln { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
-.ln ol { margin: 0; padding: 0; list-style: none; counter-reset: k; display: grid; gap: var(--half); }
-.ln li { counter-increment: k; display: grid; grid-template-columns: 18px 1fr; gap: var(--half); font-size: 8.6pt; line-height: 1.32; }
-.ln li::before { content: counter(k); width: 16px; height: 16px; border-radius: 50%; border: 1.3px solid var(--ink); font-size: 7.8pt; font-weight: 700; display: grid; place-items: center; }
-.ln li b { font-weight: 650; }
-/* toolbar (screen only) */
-.toolbar { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: var(--half); z-index: 9; }
-.toolbar button { font: 600 12px var(--font); border: 1px solid var(--hair); background: var(--paper); color: var(--ink); border-radius: 10px; padding: var(--half) var(--gap); cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-.toolbar button:hover { background: var(--wash); }
-/* ---------- motion: base styles are the final state; animation only on screen ---------- */
-.particles { display: none; }
-.anim .in .particles { display: inline; }
-.anim .reveal { transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0s); }
-.anim .reveal:not(.in) { opacity: 0; transform: translateY(16px); }
-.anim .pop { transform-box: fill-box; transform-origin: center;
-  transition: transform .5s cubic-bezier(.3,1.5,.5,1), opacity .35s ease;
-  transition-delay: calc(var(--d, 0s) + var(--dd, 0s)); }
-.anim .reveal:not(.in) .pop { transform: scale(0); opacity: 0; }
-.anim .grow { transform-box: fill-box; transform-origin: left center;
-  transition: transform .95s cubic-bezier(.2,.75,.2,1); transition-delay: calc(var(--d, 0s) + var(--dd, 0s)); }
-.anim .reveal:not(.in) .grow { transform: scaleX(0); }
-.anim .grow-o { transform-box: view-box;
-  transition: transform .9s cubic-bezier(.2,.75,.2,1); transition-delay: calc(var(--d, 0s) + var(--dd, 0s)); }
-.anim .reveal:not(.in) .grow-o { transform: scaleX(0); }
-.anim .draw { stroke-dasharray: 1; stroke-dashoffset: 0;
-  transition: stroke-dashoffset .7s ease; transition-delay: calc(var(--d, 0s) + var(--dd, 0s)); }
-.anim .reveal:not(.in) .draw { stroke-dashoffset: 1; }
-.arch-tall { display: none !important; }
-@media screen { .page { height: auto; padding: var(--gap); } }
-/* ---------- phones and tablets: the paper lets go of its size and the columns stack ---------- */
-@media screen and (max-width: 860px) {
-  body { font-size: 15px; line-height: 1.5; padding-bottom: 4.75rem; }
-  .page {
-    width: auto; height: auto; min-height: 0; overflow: visible; box-shadow: none; margin: 0;
-    padding: var(--gap) max(var(--gap), env(safe-area-inset-right)) var(--gap) max(var(--gap), env(safe-area-inset-left));
-  }
-  .page + .page { border-top: var(--half) solid var(--plane); }
-  h1 { font-size: clamp(25px, 6.6vw, 34px); line-height: 1.14; text-wrap: balance; }
-  .top h1 { font-size: clamp(24px, 6vw, 30px); }
-  h2 { font-size: 19px; line-height: 1.25; }
-  h3, .exp h3 { font-size: 16px; }
-  .eyebrow { font-size: 13px; } .sub { font-size: 16.5px; line-height: 1.45; } .goal { font-size: 16.5px; line-height: 1.5; }
-  .meta span { font-size: 13.5px; padding: var(--half); overflow-wrap: anywhere; }
-  .cap, .legend, .quote, .mini, .exp ul, .exp .small, .stat p, .ln li, .scope li { font-size: 14.5px; line-height: 1.45; }
-  .ln li { grid-template-columns: 26px 1fr; } .ln li::before { width: 23px; height: 23px; font-size: 12.5px; }
-    .top { flex-direction: column; align-items: start; } .legend { flex-wrap: wrap; gap: var(--half) var(--gap); }
-  .quote .score { font-size: 13px; }
-  .exp { grid-template-columns: 1fr 1fr; }
-  .stat .big { font-size: 30px; } .stat p { min-height: 0; }
-  footer { font-size: 12.5px; flex-wrap: wrap; }
-  .toolbar button { font-size: 14px; }
-  #replay { display: none; }
-  .exp svg.fig { max-width: 340px; }
-}
-@media screen and (max-width: 720px) {
-  .row, .ln { grid-template-columns: 1fr; }
-  .row svg.fig { max-width: 520px; }
-}
-@media screen and (max-width: 640px) {
-  .scope, .exp, .checks { grid-template-columns: 1fr; }
-  .arch-wide { display: none !important; } .arch-tall { display: block !important; max-width: 460px; margin: 0 auto; }
-  .arch-tall .bt { font-size: 12px; } .arch-tall .bs { font-size: 10.4px; }
-  .arch-tall .band { font-size: 9.4px; } .arch-tall .bandnote { font-size: 9.8px; }
-  .row .lab { font-size: 10.4px; } .row .lab2, .row .tick { font-size: 9.7px; } .row .val { font-size: 10.6px; } .row .grp { font-size: 11px; }
-  .row .tile { font-size: 8.2px; }
-  .checks svg.fig { max-width: 300px; }
-}
-/* big screens: the same sheet, a size larger */
-@media screen and (min-width: 1100px) { .page { zoom: 1.22; --gap: calc(16px / 1.22); --half: calc(8px / 1.22); } }
-@media print {
-  body { background: #fff; zoom: 1 !important; }
-  .page { margin: 0; box-shadow: none; break-after: page; }
-  .page:last-of-type { break-after: auto; }
-  .toolbar, .particles { display: none !important; }
-  .reveal, .pop, .grow, .grow-o { opacity: 1 !important; transform: none !important; transition: none !important; }
-  .draw { stroke-dashoffset: 0 !important; transition: none !important; }
-}
-@media (prefers-reduced-motion: reduce) { .particles { display: none !important; } }
-</style>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>dspy-rag, by Nikita Singh</title>
+  <meta name="author" content="Nikita Singh">
+  <meta name="description" content="A small AI answers questions about a made-up company’s policies. I let tools rewrite its prompt, then checked whether the answers became more correct.">
+  <meta property="og:title" content="dspy-rag, by Nikita Singh"><meta property="og:type" content="website"><meta property="og:url" content="https://singhniku.github.io/dspy-rag/">
+  <meta property="og:description" content="Does rewriting a prompt make answers more correct? An experiment you can play with."><meta property="og:image" content="https://singhniku.github.io/dspy-rag/brief-preview-3.png">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400..700&display=swap"></noscript>
+  <script>try{var t=JSON.parse(localStorage.getItem('nikita-theme')||'{}'),m=t.mode||'auto';document.documentElement.dataset.theme=(m==='dark'||(m==='custom'&&t.base==='dark')||(m==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))?'dark':'light'}catch(e){}</script>
+  <link rel="stylesheet" href="./kit/kit.css"><link rel="stylesheet" href="./rag/rag.css">
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+  <script src="./vendor/gsap.min.js" defer></script>
 </head>
 <body>
-<div class="toolbar"><button id="shade" type="button" aria-label="Switch between light and dark"></button><button id="replay" type="button">Replay animation</button><button id="print" type="button">Save as PDF</button></div>
-
-<section class="page" aria-label="Page 1">
-  <header class="reveal">
-    
-    <h1>Does tuning a prompt make the answers more correct?</h1>
-    <p class="sub">I tested DSPy on a small question-answering system that looks things up before it answers (RAG).</p>
-    <div class="meta"><span><b>Nikita Singh</b></span><span>Code: <a href="https://github.com/Singhniku/dspy-rag">github.com/Singhniku/dspy-rag</a></span></div>
-  </header>
-
-  <p class="goal reveal" style="--d:.15s">I wanted to learn how language models answer questions, and how you can tell whether the answers are right. DSPy is a tool that rewrites your prompts for you. So I let it rewrite mine, then checked whether the answers got more correct or just scored better on the number it was aiming for.</p>
-
-  <div class="scope reveal" style="--d:.25s">
-    <div>
-      <h3>What I built</h3>
-      <ul>
-        <li>A system that answers questions about a made-up company's policies. It runs on my laptop with no internet.</li>
-        <li>A fair test: questions the tool never saw, five runs of every setup, and a range around each result.</li>
-        <li>110 more questions meant to trip it up, using an idea from a paper called CheckList.</li>
-        <li>The code, data, answers and grades are all public.</li>
-      </ul>
+<main id="main">
+  <section class="page on" id="overview" data-group="Start here" data-title="Overview" data-keys="home summary what is dspy rag question answering prompt optimization llama" data-try="Pick a question and watch three versions of the same AI answer it.">
+    <h1 class="hero">Does rewriting a prompt make answers more correct?</h1>
+    <p class="lead">A small AI on my laptop answers questions about a made-up company. I let tools rewrite its prompt, then checked the answers.</p>
+    <div data-w="hero"></div>
+    <div class="doors">
+      <a class="door" href="#help"><span data-art="help"></span><b>Did it help?</b><span>The average mark rose from 0.83 to 0.87 and 0.88, which could be luck.</span></a>
+      <a class="door" href="#tricks"><span data-art="tricks"></span><b>Can you trick it?</b><span>With its starting prompt, it failed 31% of the questions that had been turned into their opposites.</span></a>
+      <a class="door" href="#marker"><span data-art="judge"></span><b>Who marks the marker?</b><span>A second look agreed with 72% of the small marker’s marks.</span></a>
     </div>
-    <div>
-      <h3>Good to know</h3>
-      <ul>
-        <li>I did this in my own time, on my own laptop. It has nothing to do with my job.</li>
-        <li>I didn't train a model. DSPy only changes the prompt and the examples in it.</li>
-        <li>The test is small, so a difference in correctness could be off by about 0.09 either way.</li>
-        <li>I used Claude to review the answers instead of grading them by hand. Every grade is published next to the small judge's.</li>
-      </ul>
-    </div>
-  </div>
-
-  <section class="reveal" style="--d:.1s">
-    <h2>How it works</h2>
-    <p class="cap">Every setup goes through the same steps. The only thing that changes is the prompt.</p>
-    <svg class="fig arch-wide" viewBox="0 0 700 292" role="img" aria-labelledby="arch-t arch-d"><title id="arch-t">Pipeline architecture</title><desc id="arch-d">Policy documents are embedded into a ChromaDB index. A question is embedded, the top 4 chunks are retrieved, and a DSPy RAG module running Llama 3.2 3B answers with sources. A prompt optimizer, BootstrapFewShot or MIPROv2, compiles the module's prompt from 16 training questions. Answers to 42 held-out questions and 110 CheckList tests are scored by a Qwen 2.5 7B judge and RAGAS, checked by a correctness review, and summarized over 5 seeds with paired bootstrap confidence intervals.</desc><rect x="0" y="0" width="342" height="84" rx="10" fill="var(--wash)"/><text x="12" y="15" class="band">Build the index<tspan class="bandnote" dx="6">once</tspan></text><rect x="358" y="0" width="342" height="84" rx="10" fill="var(--wash)"/><text x="370" y="15" class="band">Optimize the prompt<tspan class="bandnote" dx="6">training split only</tspan></text><rect x="0" y="94" width="700" height="96" rx="10" fill="var(--wash)"/><text x="12" y="109" class="band">Answer a question</text><rect x="0" y="200" width="700" height="92" rx="10" fill="var(--wash)"/><text x="12" y="215" class="band">Score the answers<tspan class="bandnote" dx="6">42 test questions × 3 setups × 5 seeds</tspan></text><g class="arrows"><path class="draw" pathLength="1" d="M142,49 L175,49" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:0.35s"/><polygon class="pop" points="182,49 175,45.4 175,52.6" fill="var(--muted)" style="--dd:0.80s"/><path class="draw" pathLength="1" d="M257,74 L257,109" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:0.55s"/><polygon class="pop" points="257,116 260.6,109 253.4,109" fill="var(--muted)" style="--dd:1.00s"/><path class="draw" pathLength="1" d="M572,49 L549,49" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:0.35s"/><polygon class="pop" points="542,49 549,52.6 549,45.4" fill="var(--muted)" style="--dd:0.80s"/><path class="draw" pathLength="1" d="M457,74 L457,103" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:0.60s"/><polygon class="pop" points="457,110 460.6,103 453.4,103" fill="var(--muted)" style="--dd:1.05s"/><path class="draw" pathLength="1" d="M67,224 L67,181" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:0.80s"/><polygon class="pop" points="67,174 63.4,181 70.6,181" fill="var(--muted)" style="--dd:1.25s"/><path class="draw" pathLength="1" d="M122,145 L145,145" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:0.90s"/><polygon class="pop" points="152,145 145,141.4 145,148.6" fill="var(--muted)" style="--dd:1.35s"/><path class="draw" pathLength="1" d="M292,145 L325,145" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:1.00s"/><polygon class="pop" points="332,145 325,141.4 325,148.6" fill="var(--muted)" style="--dd:1.45s"/><path class="draw" pathLength="1" d="M552,145 L575,145" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:1.10s"/><polygon class="pop" points="582,145 575,141.4 575,148.6" fill="var(--muted)" style="--dd:1.55s"/><path class="draw" pathLength="1" d="M635,174 L635,217" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:1.25s"/><polygon class="pop" points="635,224 638.6,217 631.4,217" fill="var(--muted)" style="--dd:1.70s"/><path class="draw" pathLength="1" d="M552,254 L529,254" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:1.40s"/><polygon class="pop" points="522,254 529,257.6 529,250.4" fill="var(--muted)" style="--dd:1.85s"/><path class="draw" pathLength="1" d="M352,254 L329,254" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:1.50s"/><polygon class="pop" points="322,254 329,257.6 329,250.4" fill="var(--muted)" style="--dd:1.95s"/></g><text x="465" y="96" class="note">compiled prompt</text><g class="particles" aria-hidden="true"><circle r="3.2" fill="var(--ink2)"><animateMotion dur="7s" begin="0s" repeatCount="indefinite" path="M67,254 L67,145 L635,145 L635,254 L247,254" rotate="0"/></circle><circle r="3.2" fill="var(--ink2)"><animateMotion dur="7s" begin="-2.3s" repeatCount="indefinite" path="M67,254 L67,145 L635,145 L635,254 L247,254" rotate="0"/></circle><circle r="3.2" fill="var(--ink2)"><animateMotion dur="7s" begin="-4.6s" repeatCount="indefinite" path="M67,254 L67,145 L635,145 L635,254 L247,254" rotate="0"/></circle><circle r="3.2" fill="var(--muted)"><animateMotion dur="3.2s" begin="-0.4s" repeatCount="indefinite" path="M77,49 L257,49 L257,145" rotate="0"/></circle><circle r="3.2" fill="var(--bfs)"><animateMotion dur="3.2s" begin="0s" repeatCount="indefinite" path="M630,49 L457,49 L457,145" rotate="0"/></circle><circle r="3.2" fill="var(--mip)"><animateMotion dur="3.2s" begin="-1.6s" repeatCount="indefinite" path="M630,49 L457,49 L457,145" rotate="0"/></circle></g><g class="pop" style="--dd:0.10s"><rect x="12" y="24" width="130" height="50" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="77" y="46.8" text-anchor="middle" class="bt">4 policy documents</text><text x="77" y="58.2" text-anchor="middle" class="bs">fictional company, Markdown</text></g><g class="pop" style="--dd:0.20s"><rect x="182" y="24" width="150" height="50" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="257" y="46.8" text-anchor="middle" class="bt">ChromaDB index</text><text x="257" y="58.2" text-anchor="middle" class="bs">all-MiniLM-L6-v2 embeddings</text></g><g class="pop" style="--dd:0.20s"><rect x="372" y="24" width="170" height="50" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="457" y="45.2" text-anchor="middle" class="bt">Prompt optimizer</text><rect x="386.7" y="51.2" width="89.6" height="14" rx="7" fill="var(--bfs)"/><text x="431.5" y="61.2" text-anchor="middle" class="chip">BootstrapFewShot</text><rect x="481.3" y="51.2" width="45.9" height="14" rx="7" fill="var(--mip)"/><text x="504.3" y="61.2" text-anchor="middle" class="chip">MIPROv2</text></g><g class="pop" style="--dd:0.10s"><rect x="572" y="24" width="116" height="50" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="630" y="46.8" text-anchor="middle" class="bt">Training split</text><text x="630" y="58.2" text-anchor="middle" class="bs">16 questions</text></g><g class="pop" style="--dd:0.50s"><rect x="12" y="116" width="110" height="58" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="67" y="137" text-anchor="middle" class="bt">Question</text><text x="67" y="148.5" text-anchor="middle" class="bs">test set or</text><text x="67" y="160" text-anchor="middle" class="bs">CheckList test</text></g><g class="pop" style="--dd:0.60s"><rect x="152" y="116" width="140" height="58" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="222" y="137" text-anchor="middle" class="bt">Top-4 search</text><text x="222" y="148.5" text-anchor="middle" class="bs">semantic, over</text><text x="222" y="160" text-anchor="middle" class="bs">the ChromaDB index</text></g><g class="pop" style="--dd:0.70s"><rect x="332" y="110" width="220" height="70" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/><text x="442" y="137" text-anchor="middle" class="bt">DSPy RAG module</text><text x="442" y="148.5" text-anchor="middle" class="bs">Reads the context and answers the question</text><text x="442" y="160" text-anchor="middle" class="bs">Llama 3.2 3B on Ollama, temperature 0</text></g><g class="pop" style="--dd:0.85s"><rect x="582" y="116" width="106" height="58" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="635" y="137" text-anchor="middle" class="bt">Answer</text><text x="635" y="148.5" text-anchor="middle" class="bs">with its retrieved</text><text x="635" y="160" text-anchor="middle" class="bs">sources</text></g><g class="pop" style="--dd:0.40s"><rect x="12" y="224" width="130" height="60" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="77" y="246" text-anchor="middle" class="bt">Test inputs</text><text x="77" y="257.5" text-anchor="middle" class="bs">42 held-out questions</text><text x="77" y="269" text-anchor="middle" class="bs">110 CheckList tests</text></g><g class="pop" style="--dd:1.55s"><rect x="172" y="224" width="150" height="60" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="247" y="246" text-anchor="middle" class="bt">Statistics</text><text x="247" y="257.5" text-anchor="middle" class="bs">mean ± std over 5 seeds</text><text x="247" y="269" text-anchor="middle" class="bs">paired bootstrap 95% CIs</text></g><g class="pop" style="--dd:1.45s"><rect x="352" y="224" width="170" height="60" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="437" y="240.2" text-anchor="middle" class="bt">Correctness review</text><text x="437" y="251.8" text-anchor="middle" class="bs">1 / 0.5 / 0 per answer</text><text x="437" y="263.2" text-anchor="middle" class="bs">checks the 7B judge</text><text x="437" y="274.8" text-anchor="middle" class="bs">done with Claude</text></g><g class="pop" style="--dd:1.30s"><rect x="552" y="224" width="136" height="60" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="620" y="246" text-anchor="middle" class="bt">Judge + RAGAS</text><text x="620" y="257.5" text-anchor="middle" class="bs">Qwen 2.5 7B</text><text x="620" y="269" text-anchor="middle" class="bs">faithfulness, relevancy</text></g></svg><svg class="fig arch-tall" viewBox="0 0 340 640" role="img" aria-label="The same pipeline, top to bottom: the optimizer compiles a prompt from 16 training questions; policy documents become a ChromaDB index; a question retrieves the top 4 chunks; the DSPy RAG module answers; a 7B judge and RAGAS score the answer; a review checks the judge; statistics run over 5 seeds."><rect x="0" y="0" width="340" height="88" rx="10" fill="var(--wash)"/><text x="24" y="17" class="band">Optimize the prompt<tspan class="bandnote" dx="6">training split only</tspan></text><rect x="0" y="98" width="340" height="88" rx="10" fill="var(--wash)"/><text x="24" y="115" class="band">Build the index<tspan class="bandnote" dx="6">once</tspan></text><rect x="0" y="196" width="340" height="246" rx="10" fill="var(--wash)"/><text x="24" y="213" class="band">Answer a question</text><rect x="0" y="452" width="340" height="188" rx="10" fill="var(--wash)"/><text x="24" y="469" class="band">Score the answers<tspan class="bandnote" dx="6">3 setups × 5 seeds</tspan></text><g class="arrows"><path class="draw" pathLength="1" d="M224,52 L207,52" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:0.30s"/><polygon class="pop" points="200,52 207,55.6 207,48.4" fill="var(--muted)" style="--dd:0.75s"/><path class="draw" pathLength="1" d="M154,150 L171,150" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:0.35s"/><polygon class="pop" points="178,150 171,146.4 171,153.6" fill="var(--muted)" style="--dd:0.80s"/><path class="draw" pathLength="1" d="M253,176 L253,215" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:0.55s"/><polygon class="pop" points="253,222 256.6,215 249.4,215" fill="var(--muted)" style="--dd:1.00s"/><path class="draw" pathLength="1" d="M154,248 L171,248" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:0.70s"/><polygon class="pop" points="178,248 171,244.4 171,251.6" fill="var(--muted)" style="--dd:1.15s"/><path class="draw" pathLength="1" d="M253,274 L253,291" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:0.85s"/><polygon class="pop" points="253,298 256.6,291 249.4,291" fill="var(--muted)" style="--dd:1.30s"/><path class="draw" pathLength="1" d="M24,52 L12,52 L12,330 L17,330" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:0.60s"/><polygon class="pop" points="24,330 17,326.4 17,333.6" fill="var(--muted)" style="--dd:1.05s"/><path class="draw" pathLength="1" d="M176,362 L176,377" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:1.00s"/><polygon class="pop" points="176,384 179.6,377 172.4,377" fill="var(--muted)" style="--dd:1.45s"/><path class="draw" pathLength="1" d="M284,430 L284,469" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:1.15s"/><polygon class="pop" points="284,476 287.6,469 280.4,469" fill="var(--muted)" style="--dd:1.60s"/><path class="draw" pathLength="1" d="M176,520 L176,525" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:1.30s"/><polygon class="pop" points="176,532 179.6,525 172.4,525" fill="var(--muted)" style="--dd:1.75s"/><path class="draw" pathLength="1" d="M176,576 L176,581" fill="none" stroke="var(--muted)" stroke-width="1.3" stroke-linejoin="round" style="--dd:1.45s"/><polygon class="pop" points="176,588 179.6,581 172.4,581" fill="var(--muted)" style="--dd:1.90s"/></g><g class="particles" aria-hidden="true"><circle r="3.2" fill="var(--ink2)"><animateMotion dur="7s" begin="0s" repeatCount="indefinite" path="M89,248 L253,248 L253,330 L176,330 L176,407 L284,407 L284,498 L176,498 L176,610" rotate="0"/></circle><circle r="3.2" fill="var(--ink2)"><animateMotion dur="7s" begin="-2.3s" repeatCount="indefinite" path="M89,248 L253,248 L253,330 L176,330 L176,407 L284,407 L284,498 L176,498 L176,610" rotate="0"/></circle><circle r="3.2" fill="var(--ink2)"><animateMotion dur="7s" begin="-4.6s" repeatCount="indefinite" path="M89,248 L253,248 L253,330 L176,330 L176,407 L284,407 L284,498 L176,498 L176,610" rotate="0"/></circle><circle r="3.2" fill="var(--muted)"><animateMotion dur="3.2s" begin="-0.4s" repeatCount="indefinite" path="M89,150 L253,150 L253,248" rotate="0"/></circle><circle r="3.2" fill="var(--bfs)"><animateMotion dur="4.2s" begin="0s" repeatCount="indefinite" path="M276,52 L12,52 L12,330 L60,330" rotate="0"/></circle><circle r="3.2" fill="var(--mip)"><animateMotion dur="4.2s" begin="-2.1s" repeatCount="indefinite" path="M276,52 L12,52 L12,330 L60,330" rotate="0"/></circle></g><g class="pop" style="--dd:0.10s"><rect x="24" y="26" width="176" height="52" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="112" y="48.2" text-anchor="middle" class="bt">Prompt optimizer</text><rect x="41.7" y="54.2" width="89.6" height="14" rx="7" fill="var(--bfs)"/><text x="86.5" y="64.2" text-anchor="middle" class="chip">BootstrapFewShot</text><rect x="136.3" y="54.2" width="45.9" height="14" rx="7" fill="var(--mip)"/><text x="159.3" y="64.2" text-anchor="middle" class="chip">MIPROv2</text></g><g class="pop" style="--dd:0.15s"><rect x="224" y="26" width="104" height="52" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="276" y="49.8" text-anchor="middle" class="bt">Training split</text><text x="276" y="61.2" text-anchor="middle" class="bs">16 questions</text></g><g class="pop" style="--dd:0.20s"><rect x="24" y="124" width="130" height="52" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="89" y="147.8" text-anchor="middle" class="bt">4 policy documents</text><text x="89" y="159.2" text-anchor="middle" class="bs">fictional company</text></g><g class="pop" style="--dd:0.30s"><rect x="178" y="124" width="150" height="52" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="253" y="147.8" text-anchor="middle" class="bt">ChromaDB index</text><text x="253" y="159.2" text-anchor="middle" class="bs">all-MiniLM-L6-v2</text></g><g class="pop" style="--dd:0.40s"><rect x="24" y="222" width="130" height="52" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="89" y="240" text-anchor="middle" class="bt">Question</text><text x="89" y="251.5" text-anchor="middle" class="bs">42 held-out questions</text><text x="89" y="263" text-anchor="middle" class="bs">110 CheckList tests</text></g><g class="pop" style="--dd:0.50s"><rect x="178" y="222" width="150" height="52" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="253" y="245.8" text-anchor="middle" class="bt">Top-4 search</text><text x="253" y="257.2" text-anchor="middle" class="bs">semantic, over the index</text></g><g class="pop" style="--dd:0.60s"><rect x="24" y="298" width="304" height="64" rx="8" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.6"/><text x="176" y="322" text-anchor="middle" class="bt">DSPy RAG module</text><text x="176" y="333.5" text-anchor="middle" class="bs">Reads the context and answers the question</text><text x="176" y="345" text-anchor="middle" class="bs">Llama 3.2 3B on Ollama, temperature 0</text></g><g class="pop" style="--dd:0.75s"><rect x="24" y="384" width="304" height="46" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="176" y="404.8" text-anchor="middle" class="bt">Answer</text><text x="176" y="416.2" text-anchor="middle" class="bs">with its retrieved sources</text></g><g class="pop" style="--dd:0.90s"><rect x="24" y="476" width="304" height="44" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="176" y="495.8" text-anchor="middle" class="bt">Judge + RAGAS</text><text x="176" y="507.2" text-anchor="middle" class="bs">Qwen 2.5 7B · faithfulness, relevancy</text></g><g class="pop" style="--dd:1.05s"><rect x="24" y="532" width="304" height="44" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="176" y="551.8" text-anchor="middle" class="bt">Correctness review</text><text x="176" y="563.2" text-anchor="middle" class="bs">1 / 0.5 / 0 per answer, done with Claude</text></g><g class="pop" style="--dd:1.20s"><rect x="24" y="588" width="304" height="44" rx="8" fill="var(--paper)" stroke="var(--hair)" stroke-width="1"/><text x="176" y="607.8" text-anchor="middle" class="bt">Statistics</text><text x="176" y="619.2" text-anchor="middle" class="bs">5 seeds · paired bootstrap 95% CIs</text></g></svg>
+    <details class="hood"><summary>The technical version</summary><p>Llama 3.2 (3B) writes the answers and Qwen 2.5 (7B) marks them, both through Ollama on a MacBook Air. DSPy’s BootstrapFewShot and MIPROv2 tune the prompt on 16 questions, and the main results come from 42 others. Each setup ran five times. I worked on it in my own time from July to October 2026.</p></details>
   </section>
 
-  <section class="reveal">
-    <h2>How I tested it</h2>
-    <div class="exp">
-      <div><h3>58 gold questions, split once by type</h3><svg class="fig" viewBox="0 0 250 140" role="img" aria-label="58 gold questions: 16 for training (10 single-hop, 3 multi-hop, 3 unanswerable) and 42 held out for testing (26 single-hop, 9 multi-hop, 7 unanswerable)"><circle class="pop" style="--dd:0.150s" cx="13" cy="15" r="4.4" fill="var(--muted)"/><circle class="pop" style="--dd:0.168s" cx="27" cy="15" r="4.4" fill="var(--muted)"/><circle class="pop" style="--dd:0.186s" cx="41" cy="15" r="4.4" fill="var(--muted)"/><circle class="pop" style="--dd:0.204s" cx="55" cy="15" r="4.4" fill="var(--muted)"/><circle class="pop" style="--dd:0.222s" cx="13" cy="29" r="4.4" fill="var(--muted)"/><circle class="pop" style="--dd:0.240s" cx="27" cy="29" r="4.4" fill="var(--muted)"/><circle class="pop" style="--dd:0.258s" cx="41" cy="29" r="4.4" fill="var(--muted)"/><circle class="pop" style="--dd:0.276s" cx="55" cy="29" r="4.4" fill="var(--muted)"/><circle class="pop" style="--dd:0.294s" cx="13" cy="43" r="4.4" fill="var(--muted)"/><circle class="pop" style="--dd:0.312s" cx="27" cy="43" r="4.4" fill="var(--muted)"/><circle class="pop" style="--dd:0.330s" cx="41" cy="43" r="3.5" fill="none" stroke="var(--muted)" stroke-width="1.8"/><circle class="pop" style="--dd:0.348s" cx="55" cy="43" r="3.5" fill="none" stroke="var(--muted)" stroke-width="1.8"/><circle class="pop" style="--dd:0.366s" cx="13" cy="57" r="3.5" fill="none" stroke="var(--muted)" stroke-width="1.8"/><path class="pop" style="--dd:0.384s" d="M23.8,53.8 L30.2,60.2 M30.2,53.8 L23.8,60.2" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round"/><path class="pop" style="--dd:0.402s" d="M37.8,53.8 L44.2,60.2 M44.2,53.8 L37.8,60.2" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round"/><path class="pop" style="--dd:0.420s" d="M51.8,53.8 L58.2,60.2 M58.2,53.8 L51.8,60.2" stroke="var(--muted)" stroke-width="1.8" stroke-linecap="round"/><circle class="pop" style="--dd:0.438s" cx="95" cy="15" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.456s" cx="109" cy="15" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.474s" cx="123" cy="15" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.492s" cx="137" cy="15" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.510s" cx="151" cy="15" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.528s" cx="165" cy="15" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.546s" cx="179" cy="15" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.564s" cx="95" cy="29" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.582s" cx="109" cy="29" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.600s" cx="123" cy="29" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.618s" cx="137" cy="29" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.636s" cx="151" cy="29" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.654s" cx="165" cy="29" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.672s" cx="179" cy="29" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.690s" cx="95" cy="43" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.708s" cx="109" cy="43" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.726s" cx="123" cy="43" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.744s" cx="137" cy="43" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.762s" cx="151" cy="43" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.780s" cx="165" cy="43" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.798s" cx="179" cy="43" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.816s" cx="95" cy="57" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.834s" cx="109" cy="57" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.852s" cx="123" cy="57" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.870s" cx="137" cy="57" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.888s" cx="151" cy="57" r="4.4" fill="var(--ink)"/><circle class="pop" style="--dd:0.906s" cx="165" cy="57" r="3.5" fill="none" stroke="var(--ink)" stroke-width="1.8"/><circle class="pop" style="--dd:0.924s" cx="179" cy="57" r="3.5" fill="none" stroke="var(--ink)" stroke-width="1.8"/><circle class="pop" style="--dd:0.942s" cx="95" cy="71" r="3.5" fill="none" stroke="var(--ink)" stroke-width="1.8"/><circle class="pop" style="--dd:0.960s" cx="109" cy="71" r="3.5" fill="none" stroke="var(--ink)" stroke-width="1.8"/><circle class="pop" style="--dd:0.978s" cx="123" cy="71" r="3.5" fill="none" stroke="var(--ink)" stroke-width="1.8"/><circle class="pop" style="--dd:0.996s" cx="137" cy="71" r="3.5" fill="none" stroke="var(--ink)" stroke-width="1.8"/><circle class="pop" style="--dd:1.014s" cx="151" cy="71" r="3.5" fill="none" stroke="var(--ink)" stroke-width="1.8"/><circle class="pop" style="--dd:1.032s" cx="165" cy="71" r="3.5" fill="none" stroke="var(--ink)" stroke-width="1.8"/><circle class="pop" style="--dd:1.050s" cx="179" cy="71" r="3.5" fill="none" stroke="var(--ink)" stroke-width="1.8"/><path class="pop" style="--dd:1.068s" d="M91.8,81.8 L98.2,88.2 M98.2,81.8 L91.8,88.2" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/><path class="pop" style="--dd:1.086s" d="M105.8,81.8 L112.2,88.2 M112.2,81.8 L105.8,88.2" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/><path class="pop" style="--dd:1.104s" d="M119.8,81.8 L126.2,88.2 M126.2,81.8 L119.8,88.2" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/><path class="pop" style="--dd:1.122s" d="M133.8,81.8 L140.2,88.2 M140.2,81.8 L133.8,88.2" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/><path class="pop" style="--dd:1.140s" d="M147.8,81.8 L154.2,88.2 M154.2,81.8 L147.8,88.2" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/><path class="pop" style="--dd:1.158s" d="M161.8,81.8 L168.2,88.2 M168.2,81.8 L161.8,88.2" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/><path class="pop" style="--dd:1.176s" d="M175.8,81.8 L182.2,88.2 M182.2,81.8 L175.8,88.2" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/><line x1="75" y1="6" x2="75" y2="94" stroke="var(--grid)"/><text x="6" y="106" class="lab">16 train</text><text x="6" y="117" class="lab2">optimizer only</text><text x="88" y="106" class="lab">42 test</text><text x="88" y="117" class="lab2">every reported number</text><circle cx="10" cy="130" r="4.4" fill="var(--ink2)"/><text x="18" y="133" class="lab2">single-hop 36</text><circle cx="86" cy="130" r="3.5" fill="none" stroke="var(--ink2)" stroke-width="1.8"/><text x="94" y="133" class="lab2">multi-hop 12</text><path d="M154.8,126.8 L161.2,133.2 M161.2,126.8 L154.8,133.2" stroke="var(--ink2)" stroke-width="1.8" stroke-linecap="round"/><text x="166" y="133" class="lab2">unanswerable 10</text></svg></div>
-      <div><h3>3 setups × 5 seeds = 15 runs</h3><svg class="fig" viewBox="0 0 200 92" role="img" aria-label="Three setups, baseline, BootstrapFewShot and MIPROv2, each run with seeds 1 to 5: 15 runs"><text x="100" y="9" text-anchor="middle" class="lab2">1</text><text x="121" y="9" text-anchor="middle" class="lab2">2</text><text x="142" y="9" text-anchor="middle" class="lab2">3</text><text x="163" y="9" text-anchor="middle" class="lab2">4</text><text x="184" y="9" text-anchor="middle" class="lab2">5</text><text x="86" y="9" text-anchor="end" class="lab2">seed</text><text x="86" y="27.5" text-anchor="end" class="lab">Baseline</text><rect class="pop" style="--dd:0.20s" x="92" y="16" width="16" height="16" rx="4" fill="var(--base)"><title>Baseline, seed 1</title></rect><rect class="pop" style="--dd:0.27s" x="113" y="16" width="16" height="16" rx="4" fill="var(--base)"><title>Baseline, seed 2</title></rect><rect class="pop" style="--dd:0.34s" x="134" y="16" width="16" height="16" rx="4" fill="var(--base)"><title>Baseline, seed 3</title></rect><rect class="pop" style="--dd:0.41s" x="155" y="16" width="16" height="16" rx="4" fill="var(--base)"><title>Baseline, seed 4</title></rect><rect class="pop" style="--dd:0.48s" x="176" y="16" width="16" height="16" rx="4" fill="var(--base)"><title>Baseline, seed 5</title></rect><text x="86" y="49.5" text-anchor="end" class="lab">BootstrapFewShot</text><rect class="pop" style="--dd:0.55s" x="92" y="38" width="16" height="16" rx="4" fill="var(--bfs)"><title>BootstrapFewShot, seed 1</title></rect><rect class="pop" style="--dd:0.62s" x="113" y="38" width="16" height="16" rx="4" fill="var(--bfs)"><title>BootstrapFewShot, seed 2</title></rect><rect class="pop" style="--dd:0.69s" x="134" y="38" width="16" height="16" rx="4" fill="var(--bfs)"><title>BootstrapFewShot, seed 3</title></rect><rect class="pop" style="--dd:0.76s" x="155" y="38" width="16" height="16" rx="4" fill="var(--bfs)"><title>BootstrapFewShot, seed 4</title></rect><rect class="pop" style="--dd:0.83s" x="176" y="38" width="16" height="16" rx="4" fill="var(--bfs)"><title>BootstrapFewShot, seed 5</title></rect><text x="86" y="71.5" text-anchor="end" class="lab">MIPROv2</text><rect class="pop" style="--dd:0.90s" x="92" y="60" width="16" height="16" rx="4" fill="var(--mip)"><title>MIPROv2, seed 1</title></rect><rect class="pop" style="--dd:0.97s" x="113" y="60" width="16" height="16" rx="4" fill="var(--mip)"><title>MIPROv2, seed 2</title></rect><rect class="pop" style="--dd:1.04s" x="134" y="60" width="16" height="16" rx="4" fill="var(--mip)"><title>MIPROv2, seed 3</title></rect><rect class="pop" style="--dd:1.11s" x="155" y="60" width="16" height="16" rx="4" fill="var(--mip)"><title>MIPROv2, seed 4</title></rect><rect class="pop" style="--dd:1.18s" x="176" y="60" width="16" height="16" rx="4" fill="var(--mip)"><title>MIPROv2, seed 5</title></rect></svg><p class="small">I redid the tuning for every seed. It took about 10 hours on my M3 MacBook Air.</p></div>
-      <div><h3>What I scored</h3>
-        <ul>
-          <li>Correctness: 1, 0.5 or 0 for each answer</li>
-          <li>Similarity to the right answer, which is the number the tool tries to raise</li>
-          <li>Two RAGAS scores, faithfulness and relevancy</li>
-          <li>The 110 tricky questions: reworded, negated or impossible to answer</li>
-        </ul>
-      </div>
-    </div>
+  <section class="page" id="ask" data-group="Start here" data-title="Ask it yourself" data-keys="questions answers retrieval embeddings vectors map cloud pages" data-try="Choose a question, then press a run or one of the pages.">
+    <h1>Ask it yourself</h1>
+    <p class="lead">These are my 42 test questions, with the answers recorded in the experiment. Pages that sit close together are about similar things.</p>
+    <div data-w="ask"></div>
+    <details class="hood"><summary>How the map is drawn</summary><p>Each page and each question is turned into 384 numbers. I squeezed those into three to draw this map, which keeps 44% of the spread between the pages. Pages that would cover each other are nudged apart. The search itself uses all 384.</p></details>
   </section>
 
-  <footer><span>dspy-rag, by Nikita Singh</span><span>Page 1 of 2</span></footer>
-</section>
-
-<section class="page" aria-label="Page 2">
-  <div class="top reveal">
-    <h1>What I found</h1>
-    <div class="legend"><span><i style="background:var(--base)"></i>Baseline, no optimizer</span><span><i style="background:var(--bfs)"></i>BootstrapFewShot</span><span><i style="background:var(--mip)"></i>MIPROv2</span></div>
-  </div>
-
-  <div class="row">
-    <div class="find reveal">
-      <h2>Similarity went up, correctness maybe</h2>
-      <svg class="fig" viewBox="0 0 400 168" role="img" aria-label="Change versus baseline with 95% confidence intervals. Similarity: BootstrapFewShot +0.072 (0.015 to 0.136), MIPROv2 +0.077 (0.023 to 0.135). Reviewed correctness: BootstrapFewShot +0.043 (-0.043 to 0.131), MIPROv2 +0.051 (-0.031 to 0.137)."><line x1="110" y1="20" x2="110" y2="132" stroke="var(--grid)"/><line x1="158" y1="20" x2="158" y2="132" stroke="var(--grid)"/><line x1="254" y1="20" x2="254" y2="132" stroke="var(--grid)"/><line x1="302" y1="20" x2="302" y2="132" stroke="var(--grid)"/><line x1="350" y1="20" x2="350" y2="132" stroke="var(--grid)"/><line x1="206" y1="20" x2="206" y2="132" stroke="var(--ink2)" stroke-width="1.2"/><text x="0" y="14" class="grp">Similarity to the gold answer</text><text x="398" y="14" text-anchor="end" class="lab2">95% CI above zero</text><circle cx="5" cy="27.5" r="4" fill="var(--bfs)"/><text x="14" y="31" class="lab">BootstrapFewShot</text><g class="grow-o" style="--dd:0.25s;transform-origin:275.1px 27.5px"><line x1="220.4" y1="27.5" x2="336.6" y2="27.5" stroke="var(--bfs)" stroke-width="2" stroke-linecap="round"/><line x1="220.4" y1="23" x2="220.4" y2="32" stroke="var(--bfs)" stroke-width="1.6"/><line x1="336.6" y1="23" x2="336.6" y2="32" stroke="var(--bfs)" stroke-width="1.6"/></g><circle class="pop" style="--dd:0.15s" cx="275.1" cy="27.5" r="5" fill="var(--bfs)" stroke="var(--paper)" stroke-width="2"><title>BootstrapFewShot: +0.072 [+0.015, +0.136]</title></circle><text x="398" y="31" text-anchor="end" class="val">+0.072</text><circle cx="5" cy="45.5" r="4" fill="var(--mip)"/><text x="14" y="49" class="lab">MIPROv2</text><g class="grow-o" style="--dd:0.43s;transform-origin:279.9px 45.5px"><line x1="228.1" y1="45.5" x2="335.6" y2="45.5" stroke="var(--mip)" stroke-width="2" stroke-linecap="round"/><line x1="228.1" y1="41" x2="228.1" y2="50" stroke="var(--mip)" stroke-width="1.6"/><line x1="335.6" y1="41" x2="335.6" y2="50" stroke="var(--mip)" stroke-width="1.6"/></g><circle class="pop" style="--dd:0.33s" cx="279.9" cy="45.5" r="5" fill="var(--mip)" stroke="var(--paper)" stroke-width="2"><title>MIPROv2: +0.077 [+0.023, +0.135]</title></circle><text x="398" y="49" text-anchor="end" class="val">+0.077</text><text x="0" y="76" class="grp">Correctness, reviewed</text><text x="398" y="76" text-anchor="end" class="lab2">95% CI includes zero</text><circle cx="5" cy="89.5" r="4" fill="var(--bfs)"/><text x="14" y="93" class="lab">BootstrapFewShot</text><g class="grow-o" style="--dd:0.61s;transform-origin:247.3px 89.5px"><line x1="164.7" y1="89.5" x2="331.8" y2="89.5" stroke="var(--bfs)" stroke-width="2" stroke-linecap="round"/><line x1="164.7" y1="85" x2="164.7" y2="94" stroke="var(--bfs)" stroke-width="1.6"/><line x1="331.8" y1="85" x2="331.8" y2="94" stroke="var(--bfs)" stroke-width="1.6"/></g><circle class="pop" style="--dd:0.51s" cx="247.3" cy="89.5" r="5" fill="var(--bfs)" stroke="var(--paper)" stroke-width="2"><title>BootstrapFewShot: +0.043 [−0.043, +0.131]</title></circle><text x="398" y="93" text-anchor="end" class="val">+0.043</text><circle cx="5" cy="107.5" r="4" fill="var(--mip)"/><text x="14" y="111" class="lab">MIPROv2</text><g class="grow-o" style="--dd:0.79s;transform-origin:255px 107.5px"><line x1="176.2" y1="107.5" x2="337.5" y2="107.5" stroke="var(--mip)" stroke-width="2" stroke-linecap="round"/><line x1="176.2" y1="103" x2="176.2" y2="112" stroke="var(--mip)" stroke-width="1.6"/><line x1="337.5" y1="103" x2="337.5" y2="112" stroke="var(--mip)" stroke-width="1.6"/></g><circle class="pop" style="--dd:0.69s" cx="255" cy="107.5" r="5" fill="var(--mip)" stroke="var(--paper)" stroke-width="2"><title>MIPROv2: +0.051 [−0.031, +0.137]</title></circle><text x="398" y="111" text-anchor="end" class="val">+0.051</text><text x="110" y="145" text-anchor="middle" class="tick">−0.10</text><text x="158" y="145" text-anchor="middle" class="tick">−0.05</text><text x="206" y="145" text-anchor="middle" class="tick">0</text><text x="254" y="145" text-anchor="middle" class="tick">+0.05</text><text x="302" y="145" text-anchor="middle" class="tick">+0.10</text><text x="350" y="145" text-anchor="middle" class="tick">+0.15</text><text x="230" y="161" text-anchor="middle" class="lab2">change vs baseline, paired bootstrap over 42 test questions</text></svg>
-      <svg class="fig" viewBox="0 0 400 44" role="img" aria-label="Mean answer length: baseline 15.3 words, BootstrapFewShot 18.2, MIPROv2 19.9"><text x="0" y="19" class="grp">Mean answer length</text><text x="0" y="32" class="lab2">words per answer</text><path class="grow" style="--dd:0.30s" d="M110,4H289.6A4,4 0 0 1 293.6,8V9A4,4 0 0 1 289.6,13H110Z" fill="var(--base)"><title>Baseline: 15.3 words</title></path><text x="298.6" y="12.5" class="val">15.3</text><path class="grow" style="--dd:0.45s" d="M110,17H324.4A4,4 0 0 1 328.4,21V22A4,4 0 0 1 324.4,26H110Z" fill="var(--bfs)"><title>BootstrapFewShot: 18.2 words</title></path><text x="333.4" y="25.5" class="val">18.2</text><path class="grow" style="--dd:0.60s" d="M110,30H344.8A4,4 0 0 1 348.8,34V35A4,4 0 0 1 344.8,39H110Z" fill="var(--mip)"><title>MIPROv2: 19.9 words</title></path><text x="353.8" y="38.5" class="val">19.9</text></svg>
-      <p class="cap">The tool aims for similarity, and a lot of that gain came from longer answers. Correctness was higher in 9 of the 10 tuned runs, but its range includes zero, so it could be luck.</p>
-    </div>
-    <div class="find reveal" style="--d:.15s">
-      <h2>Only simple questions got better</h2>
-      <svg class="fig" viewBox="0 0 276 168" role="img" aria-label="Reviewed correctness by question type. Single-hop: baseline 0.865, BootstrapFewShot 0.942, MIPROv2 0.954. Multi-hop: baseline 0.722, BootstrapFewShot 0.667, MIPROv2 0.667."><line x1="20" y1="18" x2="20" y2="132" stroke="var(--grid)"/><line x1="80" y1="18" x2="80" y2="132" stroke="var(--grid)"/><line x1="140" y1="18" x2="140" y2="132" stroke="var(--grid)"/><line x1="200" y1="18" x2="200" y2="132" stroke="var(--grid)"/><line x1="260" y1="18" x2="260" y2="132" stroke="var(--grid)"/><text x="0" y="12" class="grp">Single-hop<tspan class="lab2" dx="6">26 questions</tspan></text><line x1="179" y1="21" x2="179" y2="63" stroke="var(--axis)"/><circle class="pop" style="--dd:.2s" cx="179" cy="27" r="4.5" fill="var(--base)" stroke="var(--paper)" stroke-width="2"><title>Baseline: 0.865</title></circle><text x="188" y="30.5" class="val">0.865</text><line class="grow-o" style="--dd:0.35s;transform-origin:179px 42px" x1="179" y1="42" x2="225.2" y2="42" stroke="var(--bfs)" stroke-width="2"/><circle class="pop" style="--dd:0.85s" cx="225.2" cy="42" r="4.5" fill="var(--bfs)" stroke="var(--paper)" stroke-width="2"><title>BootstrapFewShot: 0.942</title></circle><text x="234.2" y="45.5" class="val">0.942</text><line class="grow-o" style="--dd:0.50s;transform-origin:179px 57px" x1="179" y1="57" x2="232.4" y2="57" stroke="var(--mip)" stroke-width="2"/><circle class="pop" style="--dd:1.00s" cx="232.4" cy="57" r="4.5" fill="var(--mip)" stroke="var(--paper)" stroke-width="2"><title>MIPROv2: 0.954</title></circle><text x="241.4" y="60.5" class="val">0.954</text><text x="0" y="80" class="grp">Multi-hop<tspan class="lab2" dx="6">9 questions</tspan></text><line x1="93.2" y1="89" x2="93.2" y2="131" stroke="var(--axis)"/><circle class="pop" style="--dd:.2s" cx="93.2" cy="95" r="4.5" fill="var(--base)" stroke="var(--paper)" stroke-width="2"><title>Baseline: 0.722</title></circle><text x="102.2" y="98.5" class="val">0.722</text><line class="grow-o" style="--dd:0.65s;transform-origin:93.2px 110px" x1="93.2" y1="110" x2="60.2" y2="110" stroke="var(--bfs)" stroke-width="2"/><circle class="pop" style="--dd:1.15s" cx="60.2" cy="110" r="4.5" fill="var(--bfs)" stroke="var(--paper)" stroke-width="2"><title>BootstrapFewShot: 0.667</title></circle><text x="51.2" y="113.5" text-anchor="end" class="val">0.667</text><line class="grow-o" style="--dd:0.80s;transform-origin:93.2px 125px" x1="93.2" y1="125" x2="60.2" y2="125" stroke="var(--mip)" stroke-width="2"/><circle class="pop" style="--dd:1.30s" cx="60.2" cy="125" r="4.5" fill="var(--mip)" stroke="var(--paper)" stroke-width="2"><title>MIPROv2: 0.667</title></circle><text x="51.2" y="128.5" text-anchor="end" class="val">0.667</text><text x="20" y="145" text-anchor="middle" class="tick">0.6</text><text x="80" y="145" text-anchor="middle" class="tick">0.7</text><text x="140" y="145" text-anchor="middle" class="tick">0.8</text><text x="200" y="145" text-anchor="middle" class="tick">0.9</text><text x="260" y="145" text-anchor="middle" class="tick">1.0</text><text x="140" y="161" text-anchor="middle" class="lab2">correctness, reviewed (mean of 5 seeds)</text></svg>
-      <div class="quote"><span class="q">Travel meal allowance? Baseline:</span> “$75.” <span class="q">Optimized:</span> “$75 in North America and €70 in Europe.”</div>
-      <p class="cap">Questions that need two facts (multi-hop) got slightly worse. The search wasn’t the problem: its context recall was 0.97.</p>
-    </div>
-  </div>
-
-  <div class="row">
-    <div class="find reveal">
-      <h2>It broke less often, but still made things up</h2>
-      <svg class="fig" viewBox="0 0 400 174" role="img" aria-label="CheckList failure rates (baseline, BootstrapFewShot, MIPROv2): paraphrase 9%, 2%, 6%; negation 31%, 12%, 18%; near-miss unanswerable 25%, 27%, 33%"><line x1="205.0" y1="2" x2="205.0" y2="142" stroke="var(--grid)"/><line x1="260.0" y1="2" x2="260.0" y2="142" stroke="var(--grid)"/><line x1="315.0" y1="2" x2="315.0" y2="142" stroke="var(--grid)"/><line x1="370.0" y1="2" x2="370.0" y2="142" stroke="var(--grid)"/><line x1="150" y1="2" x2="150" y2="142" stroke="var(--axis)"/><text x="0" y="19" class="grp">Paraphrased question</text><text x="0" y="32" class="lab2">45 tests</text><path class="grow" style="--dd:0.20s" d="M150,4H195.5A4,4 0 0 1 199.5,8V10A4,4 0 0 1 195.5,14H150Z" fill="var(--base)"><title>Paraphrased question, Baseline: 9% failed</title></path><text x="203.5" y="12.5" class="val">9%</text><path class="grow" style="--dd:0.28s" d="M150,16H157A4,4 0 0 1 161,20V22A4,4 0 0 1 157,26H150Z" fill="var(--bfs)"><title>Paraphrased question, BootstrapFewShot: 2% failed</title></path><text x="165" y="24.5" class="val">2%</text><path class="grow" style="--dd:0.36s" d="M150,28H179A4,4 0 0 1 183,32V34A4,4 0 0 1 179,38H150Z" fill="var(--mip)"><title>Paraphrased question, MIPROv2: 6% failed</title></path><text x="187" y="36.5" class="val">6%</text><text x="0" y="67" class="grp">Negated yes/no question</text><text x="0" y="80" class="lab2">16 pairs</text><path class="grow" style="--dd:0.44s" d="M150,52H316.5A4,4 0 0 1 320.5,56V58A4,4 0 0 1 316.5,62H150Z" fill="var(--base)"><title>Negated yes/no question, Baseline: 31% failed</title></path><text x="324.5" y="60.5" class="val">31%</text><path class="grow" style="--dd:0.52s" d="M150,64H212A4,4 0 0 1 216,68V70A4,4 0 0 1 212,74H150Z" fill="var(--bfs)"><title>Negated yes/no question, BootstrapFewShot: 12% failed</title></path><text x="220" y="72.5" class="val">12%</text><path class="grow" style="--dd:0.60s" d="M150,76H245A4,4 0 0 1 249,80V82A4,4 0 0 1 245,86H150Z" fill="var(--mip)"><title>Negated yes/no question, MIPROv2: 18% failed</title></path><text x="253" y="84.5" class="val">18%</text><text x="0" y="115" class="grp">Near-miss unanswerable</text><text x="0" y="128" class="lab2">12 tests</text><path class="grow" style="--dd:0.68s" d="M150,100H283.5A4,4 0 0 1 287.5,104V106A4,4 0 0 1 283.5,110H150Z" fill="var(--base)"><title>Near-miss unanswerable, Baseline: 25% failed</title></path><text x="291.5" y="108.5" class="val">25%</text><path class="grow" style="--dd:0.76s" d="M150,112H294.5A4,4 0 0 1 298.5,116V118A4,4 0 0 1 294.5,122H150Z" fill="var(--bfs)"><title>Near-miss unanswerable, BootstrapFewShot: 27% failed</title></path><text x="302.5" y="120.5" class="val">27%</text><path class="grow" style="--dd:0.84s" d="M150,124H327.5A4,4 0 0 1 331.5,128V130A4,4 0 0 1 327.5,134H150Z" fill="var(--mip)"><title>Near-miss unanswerable, MIPROv2: 33% failed</title></path><text x="335.5" y="132.5" class="val">33%</text><text x="150.0" y="155" text-anchor="middle" class="tick">0%</text><text x="205.0" y="155" text-anchor="middle" class="tick">10%</text><text x="260.0" y="155" text-anchor="middle" class="tick">20%</text><text x="315.0" y="155" text-anchor="middle" class="tick">30%</text><text x="370.0" y="155" text-anchor="middle" class="tick">40%</text><text x="260.0" y="170" text-anchor="middle" class="lab2">tests failed (optimized setups: mean of 5 seeds)</text></svg>
-      <p class="cap">A near miss is a question right next to something the documents cover. They have an auto-lock rule for laptops, so I asked about phones. The model used the laptop rule when it should have said it didn’t know.</p>
-    </div>
-    <div class="find reveal" style="--d:.15s">
-      <h2>Some wrong answers scored perfectly</h2>
-      <svg class="fig" viewBox="0 0 276 26" role="img" aria-label="11 failing baseline answers; 4 of them received a perfect RAGAS faithfulness score of 1.00"><g class="pop" style="--dd:0.60s"><rect x="0" y="2" width="20" height="20" rx="4" fill="var(--bad)"/><text x="10" y="15" text-anchor="middle" class="tile">1.00</text></g><g class="pop" style="--dd:0.72s"><rect x="25.6" y="2" width="20" height="20" rx="4" fill="var(--bad)"/><text x="35.6" y="15" text-anchor="middle" class="tile">1.00</text></g><g class="pop" style="--dd:0.84s"><rect x="51.2" y="2" width="20" height="20" rx="4" fill="var(--bad)"/><text x="61.2" y="15" text-anchor="middle" class="tile">1.00</text></g><g class="pop" style="--dd:0.96s"><rect x="76.8" y="2" width="20" height="20" rx="4" fill="var(--bad)"/><text x="86.8" y="15" text-anchor="middle" class="tile">1.00</text></g><rect class="pop" style="--dd:0.26s" x="102.4" y="2" width="20" height="20" rx="4" fill="var(--grid)"/><rect class="pop" style="--dd:0.30s" x="128" y="2" width="20" height="20" rx="4" fill="var(--grid)"/><rect class="pop" style="--dd:0.34s" x="153.6" y="2" width="20" height="20" rx="4" fill="var(--grid)"/><rect class="pop" style="--dd:0.38s" x="179.2" y="2" width="20" height="20" rx="4" fill="var(--grid)"/><rect class="pop" style="--dd:0.42s" x="204.8" y="2" width="20" height="20" rx="4" fill="var(--grid)"/><rect class="pop" style="--dd:0.46s" x="230.4" y="2" width="20" height="20" rx="4" fill="var(--grid)"/><rect class="pop" style="--dd:0.50s" x="256" y="2" width="20" height="20" rx="4" fill="var(--grid)"/></svg>
-      <p class="cap">Without tuning, it got 11 of the tricky questions wrong. RAGAS gave 4 of those answers a perfect faithfulness score.</p>
-      <div class="quote"><span class="q">Q:</span> “Is economy <i>not</i> the standard class for flights under 6 hours?”<br><span class="q">A:</span> “Yes, economy class is the standard…” <span class="score">faithfulness 1.00</span></div>
-      <p class="mini">Unanswerable questions: answer relevancy</p>
-      <svg class="fig" viewBox="0 0 276 52" role="img" aria-label="Answer relevancy on unanswerable questions: correct refusals 0.11, hallucinated answers 0.69"><text x="0" y="12" class="lab">Correct refusal</text><text x="0" y="23" class="lab2">14 answers</text><path class="grow" style="--dd:0.40s" d="M112,5H122.3A4,4 0 0 1 126.3,9V11A4,4 0 0 1 122.3,15H112Z" fill="var(--ink2)"><title>Correct refusal: answer relevancy 0.11</title></path><text x="131.3" y="13.5" class="val">0.11</text><text x="0" y="36" class="lab">Hallucinated answer</text><text x="0" y="47" class="lab2">4 answers</text><path class="grow" style="--dd:0.65s" d="M112,29H197.7A4,4 0 0 1 201.7,33V35A4,4 0 0 1 197.7,39H112Z" fill="var(--bad)"><title>Hallucinated answer: answer relevancy 0.69</title></path><text x="206.7" y="37.5" class="val">0.69</text></svg>
-      <p class="cap">Faithfulness gave both 0.25.</p>
-    </div>
-  </div>
-
-  <section class="find reveal">
-    <h2>I had to check the checkers too</h2>
-    <div class="checks">
-      <div class="stat"><div class="big"><span class="count" data-to="72">72</span>%</div><p>of the time, my small AI judge agreed with the review</p><svg class="fig" viewBox="0 0 170 34" role="img" aria-label="Judge agreement: 81% on single-hop answers, 58% on multi-hop answers"><text x="0" y="11" class="lab2">single-hop</text><rect x="58" y="3" width="80" height="9" rx="4.5" fill="var(--grid)"/><path class="grow" style="--dd:0.40s" d="M58,3H118.3A4.5,4.5 0 0 1 122.8,7.5V7.5A4.5,4.5 0 0 1 118.3,12H58Z" fill="var(--ink2)"/><text x="143" y="11" class="val">81%</text><text x="0" y="27" class="lab2">multi-hop</text><rect x="58" y="19" width="80" height="9" rx="4.5" fill="var(--grid)"/><path class="grow" style="--dd:0.60s" d="M58,19H99.9A4.5,4.5 0 0 1 104.4,23.5V23.5A4.5,4.5 0 0 1 99.9,28H58Z" fill="var(--ink2)"/><text x="143" y="27" class="val">58%</text></svg></div>
-      <div class="stat"><div class="big"><span class="count" data-to="2.5" data-dec="1">2.5</span>×</div><p>bigger gain for BootstrapFewShot, if I had only asked the judge</p><svg class="fig" viewBox="0 0 170 34" role="img" aria-label="BootstrapFewShot gain in correctness: +0.106 by the 7B judge, +0.043 by the review"><text x="0" y="11" class="lab2">7B judge</text><path class="grow" style="--dd:0.40s" d="M58,3H128.2A4,4 0 0 1 132.2,7V8A4,4 0 0 1 128.2,12H58Z" fill="var(--muted)"/><text x="137.2" y="11" class="val">+0.106</text><text x="0" y="27" class="lab2">review</text><path class="grow" style="--dd:0.60s" d="M58,19H84.1A4,4 0 0 1 88.1,23V24A4,4 0 0 1 84.1,28H58Z" fill="var(--ink2)"/><text x="93.1" y="27" class="val">+0.043</text></svg></div>
-      <div class="stat"><div class="big"><span class="count" data-to="3">3</span> of 5</div><p>MIPROv2 runs threw away my rule to say “I don't know”</p><svg class="fig" viewBox="0 0 170 34" role="img" aria-label="Of 5 MIPROv2 seeds, 3 dropped the instruction to say I don't know"><g class="pop" style="--dd:0.30s"><rect x="1" y="5" width="18" height="18" rx="4" fill="var(--paper)" stroke="var(--mip)" stroke-width="1.6"/><path d="M6,10 L14,18 M14,10 L6,18" stroke="var(--bad)" stroke-width="1.8" stroke-linecap="round"/></g><g class="pop" style="--dd:0.42s"><rect x="25" y="5" width="18" height="18" rx="4" fill="var(--paper)" stroke="var(--mip)" stroke-width="1.6"/><path d="M30,10 L38,18 M38,10 L30,18" stroke="var(--bad)" stroke-width="1.8" stroke-linecap="round"/></g><g class="pop" style="--dd:0.54s"><rect x="49" y="5" width="18" height="18" rx="4" fill="var(--paper)" stroke="var(--mip)" stroke-width="1.6"/><path d="M54,10 L62,18 M62,10 L54,18" stroke="var(--bad)" stroke-width="1.8" stroke-linecap="round"/></g><g class="pop" style="--dd:0.66s"><rect x="73" y="5" width="18" height="18" rx="4" fill="var(--mip)" stroke="var(--mip)" stroke-width="1.6"/></g><g class="pop" style="--dd:0.78s"><rect x="97" y="5" width="18" height="18" rx="4" fill="var(--mip)" stroke="var(--mip)" stroke-width="1.6"/></g><text x="124" y="13" class="lab2">rule</text><text x="124" y="24" class="lab2">dropped</text></svg></div>
-    </div>
+  <section class="page" id="how" data-group="How I built it" data-title="How it works" data-keys="architecture diagram pipeline index chunk embed chromadb ragas judge optimizer train test split" data-try="Press “Play it through” or any box.">
+    <h1>How it works</h1>
+    <p class="lead">Four documents become 16 short pages. Each question pulls out four of them, and the AI answers from those alone.</p>
+    <div data-w="how"></div>
   </section>
 
-  <div class="ln reveal">
-    <div><h2>What I learned</h2>
-      <ol>
-        <li><span>The tool aimed for similarity, and similarity rewards longer answers, so longer answers are mostly what I got.</span></li>
-        <li><span>Averages can look fine when something is broken. Faithfulness was 0.96 and recall was 0.97, while 31% of the negated questions failed.</span></li>
-        <li><span>An AI judge makes mistakes too. On questions that need two facts, it agreed with the review only 58% of the time.</span></li>
-      </ol>
-    </div>
-    <div><h2>What I’d do next</h2>
-      <ol>
-        <li><span>Write about four times as many test questions, so that a gain of 0.05 would show up</span></li>
-        <li><span>Tune for correct answers instead of similar ones</span></li>
-        <li><span>Lock in the “I don’t know” rule, and add negated and near-miss questions to the training set</span></li>
-      </ol>
-    </div>
-  </div>
+  <section class="page" id="prompts" data-group="How I built it" data-title="What the tools wrote" data-keys="prompt instructions examples demos bootstrapfewshot miprov2 few-shot seeds" data-try="Flip through the runs and watch the lamp for the “don’t know” rule.">
+    <h1>What the tools put in the prompt</h1>
+    <p class="lead">One tool adds two solved examples. The other can also write new instructions, and some of those came out odd.</p>
+    <div data-w="prompts"></div>
+  </section>
 
-  <footer><span>All the numbers are in EVALUATION.md and eval/results/ at <a href="https://github.com/Singhniku/dspy-rag">github.com/Singhniku/dspy-rag</a> (October 2026)</span><span>Page 2 of 2</span></footer>
-</section>
+  <section class="page" id="help" data-group="What I found" data-title="Did it help?" data-keys="results correctness similarity confidence interval bootstrap seeds significance" data-try="Drop the runs again and see which ranges cross “no change.”">
+    <h1>Did it help?</h1>
+    <p class="lead">The tools aim for wording close to the known answer, and that score went up. Correctness went up less, and that could be luck.</p>
+    <div data-w="help"></div>
+    <div data-w="redraw"></div>
+    <details class="hood"><summary>How the ranges are made</summary><p>I average each question over the five runs, subtract the starting prompt’s mark, and redraw the 35 questions 10,000 times. Both prompts are compared on the same questions. The chart above repeats that in your browser with fewer draws.</p></details>
+  </section>
 
-<script>
-(function () {
-  // light or dark: one choice, shared with the portfolio
-  var root = document.documentElement, shade = document.getElementById('shade');
-  function label() { shade.textContent = root.getAttribute('data-theme') === 'dark' ? '☀ Light' : '☾ Dark'; }
-  label();
-  var device = matchMedia('(prefers-color-scheme: dark)');
-  device.addEventListener('change', function () { pickShade(); label(); });
-  window.addEventListener('storage', function () { pickShade(); label(); });
-  shade.addEventListener('click', function () {
-    var dark = root.getAttribute('data-theme') !== 'dark', turn = function () { if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme'); label(); };
-    try { var t = JSON.parse(localStorage.getItem('nikita-theme') || '{}'); t.mode = dark === device.matches ? 'auto' : dark ? 'dark' : 'light'; localStorage.setItem('nikita-theme', JSON.stringify(t)); } catch (e) {}
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.startViewTransition(turn); else turn();
-  });
-})();
-(function () {
-  var root = document.documentElement;
-  var isStatic = /[?&]static\b/.test(location.search) ||
-                 (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  var pages = Array.prototype.slice.call(document.querySelectorAll('.page'));
-  // overflow guard: printed pages must not clip content
-  root.setAttribute('data-overflow', pages.map(function (p, i) {
-    return p.scrollHeight > p.clientHeight + 1 ? 'page' + (i + 1) + ':' + (p.scrollHeight - p.clientHeight) : '';
-  }).filter(Boolean).join(',') || 'none');
-  if (isStatic) { root.classList.add('static'); return; }
-  root.classList.add('anim');
-  var reveals = document.querySelectorAll('.reveal');
-  function countUp(el) {
-    var to = parseFloat(el.dataset.to), dec = parseInt(el.dataset.dec || '0', 10), t0 = null;
-    function step(ts) {
-      if (t0 === null) t0 = ts;
-      var k = Math.min(1, (ts - t0) / 1100), e = 1 - Math.pow(1 - k, 3);
-      el.textContent = (to * e).toFixed(dec);
-      if (k < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      e.target.classList.add('in');
-      e.target.querySelectorAll('.count').forEach(countUp);
-      io.unobserve(e.target);
-    });
-  }, { threshold: innerWidth < 861 ? 0.06 : 0.2 });
-  reveals.forEach(function (el) { io.observe(el); });
-  // printing or saving as PDF shows every section, animated in or not
-  window.addEventListener('beforeprint', function () {
-    reveals.forEach(function (el) { el.classList.add('in'); });
-  });
-  document.getElementById('replay').addEventListener('click', function () {
-    reveals.forEach(function (el) { el.classList.remove('in'); });
-    void document.body.offsetWidth;
-    setTimeout(function () { reveals.forEach(function (el) { io.observe(el); }); }, 60);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-  document.getElementById('print').addEventListener('click', function () { window.print(); });
-})();
+  <section class="page" id="which" data-group="What I found" data-title="Where the gain is" data-keys="single-hop multi-hop length words jars per question" data-try="Switch the setup and watch the jars fill or drain.">
+    <h1>The gain is all in the simple questions</h1>
+    <p class="lead">Each jar is one test question, filled to its average mark over five runs. Two-step questions need facts from two places.</p>
+    <div data-w="jars"></div>
+  </section>
+
+  <section class="page" id="tricks" data-group="What I found" data-title="Can you trick it?" data-keys="checklist negation paraphrase near miss abstention hallucination tests game" data-try="Guess what the AI did, then see its real answer.">
+    <h1>Can you trick it?</h1>
+    <p class="lead">Another 110 questions try to trip it up. Some are reworded, some are flipped, and some ask about things the documents never mention.</p>
+    <div data-w="tricks"></div>
+    <div data-w="trickbars"></div>
+    <details class="hood"><summary>Where the tests come from</summary><p>The method is CheckList (Ribeiro et al., ACL 2020). Fixed word rules check the reworded questions. A language model read the other answers, and I went through its labels again with Claude.</p></details>
+  </section>
+
+  <section class="page" id="marker" data-group="What I found" data-title="Who marks the marker?" data-keys="judge qwen review agreement ragas faithfulness claude" data-try="Choose a kind of question and watch the scale tip.">
+    <h1>Who marks the marker?</h1>
+    <p class="lead">A second AI marked every answer. I checked all 244 again with Claude, and 72% of the marks held up.</p>
+    <div data-w="scale"></div>
+    <div data-w="ragas"></div>
+  </section>
+
+  <section class="page" id="limits" data-group="Looking ahead" data-title="Limits and next steps" data-keys="limitations future work sample size test set" data-try="Drag the test size until the range clears “no change.”">
+    <h1>What I can’t be sure of yet</h1>
+    <p class="lead">The test is small, so a small gain is hard to see. These are the weak spots and what I’d do next.</p>
+    <div data-w="size"></div>
+    <div data-w="next"></div>
+  </section>
+</main>
+<script type="module">
+import { start } from './kit/kit.js';
+import { doorArt } from './rag/doors.js';
+const from = (file, name) => (root, page) => import(`./rag/${file}.js`).then((m) => m[name](root, page)).catch((e) => { console.error(e); root.textContent = 'This part didn’t load. Please refresh the page.'; });
+start({ id: 'dspy-rag', name: 'dspy-rag', home: location.hostname === 'singhniku.github.io' ? '/Portfolio/' : 'https://singhniku.github.io/Portfolio/',
+  extra: [['Two-page summary (PDF)', 'dspy-rag-brief.pdf']], arts: doorArt,
+  widgets: { hero: from('scenes', 'hero'), ask: from('scenes', 'ask'), how: from('build', 'how'), prompts: from('build', 'prompts'), help: from('charts', 'help'), redraw: from('charts', 'redraw'), jars: from('charts', 'jars'),
+    tricks: from('tricks', 'game'), trickbars: from('tricks', 'bars'), scale: from('marker', 'scale'), ragas: from('marker', 'ragas'), size: from('limits', 'size'), next: from('limits', 'next') } });
 </script>
-</body>
-</html>
+</body></html>

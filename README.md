@@ -1,6 +1,6 @@
 # dspy-rag
 
-I wanted to learn how language models answer questions, and how you can tell whether the answers
+I wanted to learn how language models answer questions and how you can tell whether the answers
 are right. So I built a small question-answering system over a made-up company's policies, let
 DSPy rewrite its prompts, and checked whether the answers got more correct.
 
@@ -9,15 +9,14 @@ I worked on it in my own time from July to October 2026.
 
 ## The short version
 
-Two pages with the diagram, the experiment and what I found:
-[read it in the browser](https://singhniku.github.io/dspy-rag/), where the charts draw themselves as
-you scroll, or [open the PDF](docs/dspy-rag-brief.pdf).
+You can [play with the experiment in your browser](https://singhniku.github.io/dspy-rag/), or
+[open the two-page PDF](docs/dspy-rag-brief.pdf) with the diagram, the experiment and what I found.
 
 [![The two-page summary](docs/brief-preview-3.png)](https://singhniku.github.io/dspy-rag/)
 
 ## Results
 
-42 questions the optimizers never saw, with 5 seeds per setup. The full tables are in
+I tested on 42 questions the optimizers never saw, with 5 seeds per setup. The full tables are in
 [EVALUATION.md](EVALUATION.md).
 
 | | Baseline | BootstrapFewShot | MIPROv2 |

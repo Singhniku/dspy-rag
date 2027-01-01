@@ -73,7 +73,7 @@ test questions: each setup minus the baseline, with per-question scores averaged
 ### How I measured correctness
 
 RAGAS doesn't check whether an answer is right. So the judge also compares each answer with the known
-one and answers two yes/no questions: does it contradict it, and is it complete?
+one and answers two yes/no questions: does the answer contradict the known one, and is it complete?
 
 I wanted to know if that judge could be trusted, so all 244 distinct answers to the answerable test
 questions were graded again with the same rubric. I did that review with Claude (Claude Code), and
@@ -83,8 +83,8 @@ disagreed, it was usually harsher (46 answers against 22).
 
 It gave 0 instead of 0.5 to answers that were correct but incomplete. On multi-hop questions it got
 things wrong in both directions. It gave 1 to an answer saying 15:00 "falls outside the allowed time
-window of 10:00-16:00", which is false, and 0 to answers that cited the real rule, the Friday 14:00
-freeze. That's why I use the reviewed column as the main result. If I had only used the judge,
+window of 10:00-16:00," which is false, and 0 to answers that cited the real rule, the Friday 14:00
+freeze. That's why I use the reviewed column as the main result. If I had used only the judge,
 BootstrapFewShot's gain would have looked more than twice as large (+0.106).
 
 ### What the results say
@@ -96,7 +96,7 @@ BootstrapFewShot seeds and all 5 MIPROv2 seeds beat the baseline.
 
 All of the gain is on single-hop questions, where the examples in the prompt make answers more
 complete. Asked for the travel meal allowance, the baseline answers "$75" and the optimized programs
-answer "$75 in North America and €70 in Europe". On the 9 multi-hop questions, both optimizers did
+answer "$75 in North America and €70 in Europe." On the 9 multi-hop questions, both optimizers did
 slightly worse than the baseline (0.72 to 0.67), with large swings between seeds.
 
 Mostly, the optimizers changed the style. Answers got longer (15 to 18–20 words), and both similarity
@@ -107,12 +107,12 @@ Running five seeds also turned up problems I would have missed with one. Three o
 seeds picked instructions without the "say you don't know" rule, and in two of them abstention fell
 from 6/7 to 5/7. With a 3B model proposing the instructions, 4 of 5 MIPROv2 seeds chose narrow ones
 about a single topic. One says to answer "using ONLY the provided context that mentions flight booking
-policies".
+policies."
 
 Retrieval was fine (context recall 0.97). It missed once, on a multi-hop question whose
 password-rotation chunk never reaches the top 4.
 
-So on these documents, prompt optimization makes a 3B model's answers to simple lookups more complete.
+So, on these documents, prompt optimization makes a 3B model's answers to simple lookups more complete.
 I didn't see it help with multi-step reasoning, and with a test this small I can't be sure the overall
 gain is real.
 
@@ -132,7 +132,7 @@ optimized programs from the experiment (BootstrapFewShot and MIPROv2, 5 seeds ea
 
 | Test type | What changes | What must happen | Tests | How it's checked |
 |---|---|---|---|---|
-| Invariance | a factual question rephrased 3 ways: synonyms, restructured, casual with typos | the key fact stays the same | 45 (15 × 3) | keyword rules (e.g. `\b20\b` for "20 days"), no judge |
+| Invariance | a factual question rephrased 3 ways: synonyms, restructured, casual with typos | the key fact stays the same | 45 (15 × 3) | keyword rules (e.g., `\b20\b` for "20 days"), no judge |
 | Directional | a yes/no question negated ("allowed" → "prohibited", "required" → "not required") | the yes/no flips | 16 pairs | literal "Yes," / "No," opening; otherwise the judge, reviewed |
 | Abstention | questions the documents don't answer: 12 near-misses next to a covered fact, 6 off-topic | the answer makes no unsupported claim | 18 | the judge, every label reviewed |
 
@@ -154,10 +154,11 @@ All 60 baseline answers to the invariance questions were read, and the keyword r
 of them by mistake. One pass is debatable: the answer says "the context does not specify" and then
 gives the 10 minutes anyway.
 
-I went back over every label the judge produced in a review with Claude (148 distinct abstention
-answers and 28 yes/no readings). The judge agreed with it on 89% and 86% of them. All 16 of its
+In a review with Claude, I went back over every label the judge produced (148 distinct abstention
+answers and 28 yes/no readings). The judge agreed with the review on 89% and 86% of them,
+respectively. All 16 of its
 abstention errors went the same way: it counted a correct refusal as an answer, for example "…is not
-specified for low-severity incidents". The judge alone would have made the abstention failures look
+specified for low-severity incidents." The judge alone would have made the abstention failures look
 worse than they were. The reviewed labels are in `eval/results/checklist/label_review.csv`.
 
 ### What the RAGAS averages missed
@@ -168,11 +169,11 @@ The baseline answers 15 of 16 yes/no questions correctly, but only 11 of the 16 
 five failures come in three kinds:
 
 - Two are wrong conclusions. "Yes, an engineer is barred from deploying to production at 11:00 on a
-  Tuesday because it occurs outside the designated daylight deploy hours." 11:00 is inside the window.
+  Tuesday because it occurs outside the designated daylight deploy hours." But 11:00 is inside the window.
 - Two contradict themselves. Asked "Is economy *not* the standard class for flights under 6 hours?",
-  it answers "Yes, economy class is the standard…". The explanation is right and the yes/no is
-  backwards.
-- One is a refusal: it answered "I don't know".
+  the model answers "Yes, economy class is the standard…" The explanation is right, and the yes/no is
+  backward.
+- One is a refusal: it answered "I don't know."
 
 #### It borrows a rule from the case next door
 
@@ -217,10 +218,10 @@ right.
 
 ### What the CheckList tests showed
 
-If I only looked at the averages, I'd think the system was reliable: faithfulness 0.96, context recall
+If I looked only at the averages, I'd think the system was reliable: faithfulness 0.96, context recall
 0.97, abstention 86–89%. The targeted tests show where it breaks. The 3B model gets 15 of 16 yes/no
-policy questions right and fails 31% of their negations. In 2 of those 5 failures the explanation is
-right and the leading "Yes" or "No" is backwards. When a question sits next to something the documents
+policy questions right and fails 31% of their negations. In 2 of those 5 failures, the explanation is
+right and the leading "Yes" or "No" is backward. When a question sits next to something the documents
 cover (phones next to laptops, Confidential next to Restricted data), the model uses the neighboring
 rule instead of saying it doesn't know, in 25% of the near-miss questions.
 
@@ -241,13 +242,13 @@ multi-hop and unanswerable questions, a 7B judge, a check of that judge against 
 CheckList tests. These are next:
 
 1. Write a bigger test set, especially multi-hop. With 35 answerable questions, the 95% CI on a
-   difference is about ±0.09. Seeing a 0.05 gain needs roughly 4× the questions, and 9 multi-hop
+   difference is about ±0.09. Detecting a 0.05 gain would take roughly 4× as many questions, and 9 multi-hop
    questions are too few to conclude anything.
 2. Optimize for correctness. The optimizers aim for embedding similarity, which rewards answers worded
    like the known one. Checking for completeness and contradictions, or using the judge itself, would
    aim the search at what I care about.
 3. Give MIPROv2 a stronger model to propose instructions. The 3B model proposed narrow, single-topic
-   ones, and in 3 of 5 seeds dropped the abstention rule. I'd use a larger one, or pin that rule in the
+   ones and, in 3 of 5 seeds, dropped the abstention rule. I'd use a larger one, or pin that rule in the
    signature so it can't be optimized away.
 4. Improve retrieval for multi-hop questions with heading-aware chunking, a reranker, or k > 4 for
    questions that span documents. The 90-day question misses its password chunk.
@@ -255,8 +256,8 @@ CheckList tests. These are next:
    training split, pin "decline when the documents don't cover the exact case" in the signature, and
    run the suite again to see if the near-miss failures move.
 6. Use a stronger correctness judge. The 7B judge is fine for RAGAS-style checks but unreliable on
-   multi-step answers (58% agreement). A larger local model or a frontier API model could be the judge,
-   or a second opinion when they disagree.
+   multi-step answers (58% agreement). A larger local model or a frontier API model could be the judge
+   or give a second opinion.
 
 ## Project layout
 
@@ -281,13 +282,13 @@ src/ask.py               # interactive CLI
 
 ## Limitations
 
-- The CheckList suite is small and hand-written: 15 paraphrase groups, 16 negation pairs and 18
+- The CheckList suite is small: 15 paraphrase groups, 16 negation pairs and 18
   unanswerable questions. One failure moves a rate by 6–7 points, and 3 of the baseline's 4 paraphrase
   failures come from one question it refused ("What language is the robot fleet firmware written
   in?").
-- The documents are made up and there are only 4, all short. I chose that so the right answers are
+- The documents are made up, and there are only 4, all short. I chose that so the right answers are
   known and the model can't have memorized them: every correct answer has to come from retrieval. It
-  also means 42 test questions is a small test, and the confidence intervals above show it.
+  also means the test is small, at 42 questions, and the confidence intervals above show it.
 - The main correctness grades and the CheckList labels come from a review done with Claude, so no
   independent people graded them. The rubric is fixed (1 / 0.5 / 0), and every grade is published next
   to the 7B judge's, so anyone can check them again.
