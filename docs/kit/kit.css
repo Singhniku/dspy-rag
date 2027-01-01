@@ -323,3 +323,8 @@ pre { tab-size: 72px; font-variant-numeric: tabular-nums; }
 @media (max-width: 920px) { .topbar { min-height: 56px; } .topbar .brand { min-height: 2.5rem; padding-right: var(--space); } .navlink { min-height: 2.5rem; } .themes button { min-height: 2.5rem; } .railfoot > a, .more a, .more summary { min-height: 2.5rem; display: flex; align-items: center; } .rail { overflow-y: auto; } .rail nav { flex: none; overflow: visible; } }
 @media (max-width: 639px) { .space { height: min(var(--space-h, 430px), 380px); } }
 @media (pointer: coarse) { input[type="range"] { min-height: 2.5rem; } }
+
+/* the boards and the phone's top bar arrive a moment after the words, so their place is kept free */
+[data-w]:empty { min-height: 80vh; }
+@media (max-width: 920px) { body:not(:has(.topbar)) { padding-top: 62px; } }
+@media (scripting: none), print { [data-w]:empty { min-height: 0; } body:not(:has(.topbar)) { padding-top: 0; } }
