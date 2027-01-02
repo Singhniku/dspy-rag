@@ -2,7 +2,7 @@
    night, and the links between projects. A page is a <section class="page"> in the HTML;
    whatever moves on it is a widget, mounted the first time the page is opened.
 
-     start({ id: 'speech-to-sign', name: 'Speech to sign', home: '../', widgets: { hero(root, page) { … } } })
+     start({ id: 'scholar-bot', name: 'scholar-bot', home: '../', widgets: { hero(root, page) { … } } })
 
    Each section has: id, data-group, data-title, data-keys (extra search words), data-try (one thing to try).
    Put a widget where you want it with <div data-w="hero"></div>. */
@@ -16,7 +16,6 @@ export * from './cast.js';
 const PROJECTS = (home) => [
   ['dspy-rag', 'dspy-rag', 'https://singhniku.github.io/dspy-rag/'],
   ['lab', 'Agent Reliability Lab', 'https://singhniku.github.io/agent-reliability-lab/'],
-  ['speech-to-sign', 'Speech to sign', `${home}projects/speech-to-sign.html`],
   ['scholar-bot', 'scholar-bot', `${home}projects/scholar-bot.html`],
 ];
 
